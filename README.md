@@ -42,7 +42,7 @@ If two phones change the same expense, the newest change is kept.
 
 ## Building
 
-On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=8 ./build.sh`, raising the number for each update.
+On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=9 ./build.sh`, raising the number for each update.
 
 The signing key is private and is not in this repository. To build updates that install over the released APK, put your own
 `signing.keystore` and `signing.password` in `android/`. Without them the script makes a new key with a different SHA-1,
