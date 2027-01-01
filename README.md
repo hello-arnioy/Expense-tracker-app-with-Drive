@@ -42,7 +42,7 @@ If two phones change the same expense, the newest change is kept.
 
 ## Building
 
-On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=10 ./build.sh`, raising the number for each update.
+On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=11 ./build.sh`, raising the number for each update.
 
 The signing key is private and is not in this repository. To build updates that install over the released APK, put your own
 `signing.keystore` and `signing.password` in `android/`. Without them the script makes a new key with a different SHA-1,
@@ -50,7 +50,7 @@ which has to be registered in Google Cloud.
 
 ## Design
 
-- Dark, layered sheets with soft corners. Lime is kept for progress, ticks and main actions.
+- Dark, layered sheets with soft corners. A violet card sums up the month on Expense and Spending. Lime is kept for progress, ticks and main actions.
 - Eight categories, each with its own colour and Material Symbols Rounded icon. The category is picked from the expense name and can be changed.
 - Plus Jakarta Sans and the icons are bundled, so the app works offline.
 - Type scale: 16px multiplied by the golden ratio in half steps (1.272): 12.58, 16, 20.35, 25.89, 32.93, 41.89, 53.29. The values are the `--t-1` to `--t5` variables at the top of `app/index.html`.
