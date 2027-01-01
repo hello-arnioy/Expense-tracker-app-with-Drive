@@ -1,0 +1,6 @@
+# Private signing key: never commit these
+*.keystore
+*.jks
+*.password
+*.idsig
+build/
