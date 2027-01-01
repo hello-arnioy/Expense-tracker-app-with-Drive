@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="bg">#0d0d0d</color><color name="nav">#1C1C1C</color><color name="icon">#cff80b</color><style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/nav</item></style></resources>
+<resources><color name="bg">#1A1A17</color><color name="nav">#1C1C19</color><color name="icon">#cff80b</color><style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/nav</item></style></resources>
