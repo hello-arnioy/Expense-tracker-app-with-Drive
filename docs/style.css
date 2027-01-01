@@ -1,0 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap");
+*{box-sizing:border-box}
+body{margin:0;background:#0d0d0d;color:#fff;font:500 16px/1.618 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 24px 64px}
+h1{font-size:41.89px;line-height:1.272;letter-spacing:-.03em;margin:16px 0 8px}
+h2{font-size:20.35px;line-height:1.272;margin:36px 0 8px}
+p,li{color:#d6d6d6}ul{padding-left:20px}a{color:#cff80b}
+.btn{display:inline-block;margin:16px 0;padding:14px 24px;background:#cff80b;color:#0d0d0d;font-weight:800;text-decoration:none}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid #3c3c3c}
