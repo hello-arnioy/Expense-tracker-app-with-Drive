@@ -10,7 +10,7 @@
 /* Type scale: 16px times the golden ratio, in half steps of 1.272 */
 :root{color-scheme:dark;
 --t-1:12.58px;--t0:16px;--t1:20.35px;--t2:25.89px;--t3:32.93px;--t4:41.89px;--t5:53.29px;--lt:1.272;
---bg:#121116;--top:#16141d;--c1:#1a191f;--c2:#222128;--c3:#33313b;--edge:#ffffff12;--line:#8c8996;--ink:#f6f5fa;--soft:#aca9b6;
+--bg:#111;--top:#151515;--c1:#1a1a1a;--c2:#232323;--c3:#343434;--edge:#ffffff12;--line:#8c8c8c;--ink:#f6f6f6;--soft:#adadad;
 --neon:#cff80b;--on:#12120f;--warn:#ff9f80}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -21,11 +21,11 @@ button{background:none;border:0;cursor:pointer;padding:0}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:600;line-height:var(--lt)}b{font-weight:600}
 small{font-size:var(--t-1);font-weight:500}
 [hidden]{display:none!important}
-#app{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(var(--top),#0d0c10 340px);position:relative;overflow:hidden}
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(var(--top),#0d0d0d 340px);position:relative;overflow:hidden}
 main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column}
 main>*{flex:none}main>.pane{flex:1 0 auto}
 @media(min-width:700px){body{background:#000;display:grid;place-items:center}
-#app{width:400px;height:min(100dvh - 32px,844px);border-radius:40px;box-shadow:0 0 0 8px #2a2830}}
+#app{width:400px;height:min(100dvh - 32px,844px);border-radius:40px;box-shadow:0 0 0 8px #2c2c2c}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.14;pointer-events:none;animation:rip .45s ease-out forwards}
@@ -39,20 +39,20 @@ svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 .bar h1 small{display:block;height:0;opacity:0;overflow:hidden;color:var(--neon);font-weight:600;transition:height .2s,opacity .2s}
 .bar.on h1 small{height:18px;opacity:1}
 .ib{width:48px;height:48px;border-radius:24px;border:1px solid var(--edge);background:var(--c2);display:grid;place-items:center}
-/* the month at a glance: one violet card on both screens */
-.hero{position:relative;margin:8px 16px 4px;padding:18px 20px 16px;border-radius:28px;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 100% 0,#a78bff66,transparent 60%),linear-gradient(150deg,#7355e6,#4a2cab 75%);box-shadow:inset 0 0 0 1px #ffffff24,0 16px 36px -14px #6a48e099}
-.hero p,.hero small{color:#e0d8ff}
+/* the month at a glance: one graphite card with a lime glow on both screens */
+.hero{position:relative;margin:8px 16px 4px;padding:18px 20px 16px;border-radius:28px;overflow:hidden;color:#fff;background:radial-gradient(95% 110% at 100% 0,#cff80b2e,transparent 65%),linear-gradient(150deg,#383838,#202020 75%);box-shadow:inset 0 0 0 1px #ffffff1a,0 16px 32px -14px #000}
+.hero p,.hero small{color:#c6c6c6}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}.head p{font-weight:600}
-.chip{display:inline-flex;align-items:center;gap:4px;flex:none;padding:5px 11px;border-radius:16px;background:#1b1140b3;color:#fff;font-size:var(--t-1);font-weight:600;line-height:1.5}
+.chip{display:inline-flex;align-items:center;gap:4px;flex:none;padding:5px 11px;border-radius:16px;background:#0d0d0da6;color:#fff;font-size:var(--t-1);font-weight:600;line-height:1.5}
 .chip svg{width:16px;height:16px;color:var(--neon)}.chip.u svg{color:var(--warn)}
 .big{font-size:var(--fs);font-weight:700;line-height:var(--lt);letter-spacing:-.04em;white-space:nowrap}
-.big i{font-style:normal;font-weight:500;color:#c9bcff}.big .cur{font-size:.62em;margin-right:.08em;vertical-align:.16em}
-.meter{height:10px;margin-top:12px;border-radius:5px;background:#1b114080;overflow:hidden}
+.big i{font-style:normal;font-weight:500;color:#a3a3a3}.big .cur{font-size:.62em;margin-right:.08em;vertical-align:.16em}
+.meter{height:10px;margin-top:12px;border-radius:5px;background:#0d0d0d;overflow:hidden}
 .meter i{display:block;height:100%;width:100%;border-radius:5px;background:var(--neon);transform-origin:left;transform:translateX(calc(var(--p)*100% - 100%));transition:transform .5s cubic-bezier(.3,.8,.3,1)}
 .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff26}
 .stats small{display:block;line-height:1.4}.stats b{font-size:var(--t0);line-height:1.4;white-space:nowrap}
 .total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.total .chip{margin-top:10px}
-.donut{position:relative;flex:none;width:124px;height:124px;padding:7px;border-radius:50%;background:#171029;box-shadow:inset 0 0 0 1px #ffffff14}
+.donut{position:relative;flex:none;width:124px;height:124px;padding:7px;border-radius:50%;background:#131313;box-shadow:inset 0 0 0 1px #ffffff14}
 .donut svg{display:block;width:100%;height:100%;fill:none;stroke-linecap:round;transform:rotate(-90deg)}.donut circle{stroke-width:22}
 .donut div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:var(--t1);font-weight:700;line-height:1.2}
 .cloud{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 16px 4px;padding:0 12px 0 8px;border-radius:24px;font-size:var(--t-1);font-weight:600;text-align:left;color:var(--soft)}
@@ -129,13 +129,13 @@ nav .alert-on::after{content:"";position:absolute;top:13px;left:calc(50% + 10px)
 /* fields */
 .tf{display:block;margin-top:16px;position:relative}.tf>span{display:block;font-size:var(--t-1);color:var(--soft);margin-bottom:6px}
 .tf input,.tf select{width:100%;height:56px;padding:0 16px;border:1px solid var(--edge);border-radius:16px;background:var(--c2);font-weight:600;appearance:none}
-.tf option{background:var(--c2)}.tf input::placeholder,.price input::placeholder{color:#777482;opacity:1}
+.tf option{background:var(--c2)}.tf input::placeholder,.price input::placeholder{color:#777;opacity:1}
 .tf :focus{outline:0;border-color:var(--neon)}.tf>svg{position:absolute;right:14px;bottom:16px;pointer-events:none}
 .bad{border-color:var(--warn)!important}.msg{color:var(--warn);font-size:var(--t-1);margin-top:8px}
 
 /* add and edit screen */
 dialog{border:0;padding:0;color:var(--ink)}dialog::backdrop{background:#000b}dialog h2{outline:0}
-.full{width:100%;max-width:400px;height:100%;max-height:none;margin:0 auto;background:linear-gradient(var(--top),#0d0c10 300px);overflow-y:auto;scrollbar-width:none}
+.full{width:100%;max-width:400px;height:100%;max-height:none;margin:0 auto;background:linear-gradient(var(--top),#0d0d0d 300px);overflow-y:auto;scrollbar-width:none}
 .full[open]{animation:rise .25s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(40px);opacity:0}}
 .full form{min-height:100%;display:flex;flex-direction:column}
 .full header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px}.full header h2{font-size:var(--t0)}.full header i{width:48px}
@@ -152,7 +152,7 @@ dialog{border:0;padding:0;color:var(--ink)}dialog::backdrop{background:#000b}dia
 .sw{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:12px 16px;border:1px solid var(--edge);border-radius:16px;background:var(--c2);cursor:pointer;position:relative}
 .sw>span{font-weight:600;line-height:1.4}.sw small{display:block;color:var(--soft)}
 .sw input{position:absolute;opacity:0;right:16px;width:52px;height:32px;margin:0;cursor:pointer}
-.sw i{flex:none;width:52px;height:32px;padding:4px;border-radius:16px;background:#3a3842;transition:background .2s}
+.sw i{flex:none;width:52px;height:32px;padding:4px;border-radius:16px;background:#3a3a3a;transition:background .2s}
 .sw i::before{content:"";display:block;width:24px;height:24px;border-radius:12px;background:var(--soft);transition:transform .2s}
 .sw input:checked+i{background:var(--neon)}.sw input:checked+i::before{transform:translateX(20px);background:var(--on)}
 .sw input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
@@ -311,8 +311,8 @@ const C = {home: sv('M160-180v-390q0-14.25 6.38-27 6.37-12.75 17.62-21l260-195q1
   plane: sv('M409-421 137-311q-20 8-38.5-4T80-350v-18q0-11 5-19.5T98-402l311-219v-188q0-29 21-50t50-21q29 0 50 21t21 50v188l311 219q8 6 13 14.5t5 19.5v18q0 23-18.5 35t-38.5 4L551-421v172l109 76q7 5 11 12.5t4 15.5v19q0 17-13.5 27.5T631-93l-151-46-151 46q-17 5-30.5-5.5T285-126v-19q0-8 4-15.5t11-12.5l109-76v-172Z')};
 /* categories keep one colour everywhere; saved by their key */
 const CATS = {
-  home: ['Housing', '#cff80b', 'home'], food: ['Groceries', '#a08cff', 'cart'], bills: ['Bills', '#e8a33d', 'bolt'], out: ['Eating out', '#3fb8a4', 'food'],
-  move: ['Transport', '#58a6f2', 'car'], health: ['Health', '#ff9f80', 'heart'], learn: ['Education', '#f07db8', 'school'], other: ['Other', '#aaa89d', 'dots']};
+  home: ['Housing', '#cff80b', 'home'], food: ['Groceries', '#58a6f2', 'cart'], bills: ['Bills', '#e8a33d', 'bolt'], out: ['Eating out', '#3fb8a4', 'food'],
+  move: ['Transport', '#e5533d', 'car'], health: ['Health', '#f59ac8', 'heart'], learn: ['Education', '#e9dfc3', 'school'], other: ['Other', '#a3a3a3', 'dots']};
 /* first match wins: words in the name, category, icon */
 const RULES = [
   [/dent|দাঁত/i, 'health', 'tooth'], [/gym|fitness|yoga/i, 'health', 'gym'], [/doctor|hospital|medic|pharma|health|clinic|ডাক্তার|ঔষধ|ওষুধ/i, 'health', 'heart'],
@@ -397,7 +397,7 @@ function monthsView() {
   const yrs = [...new Set(all.map(m => m.slice(0, 4)))].reverse();
   return `<h1 class="ttl">Spending</h1>
   <section class="hero" style="--fs:var(--t${dfs});margin-top:12px"><div class="total"><div><p style="font-weight:600">${esc(long(pick))}${now ? ' so far' : ''}</p><p class="big" style="color:#fff">${rich(t)}</p>${had && diff ? `<span class="chip${diff > 0 ? ' u' : ''}">${diff > 0 ? I.up : I.dn}${esc(fit(Math.abs(diff)))} ${diff > 0 ? 'more' : 'less'}</span>` : ''}</div>
-    <div class="donut" role="img" aria-label="${esc(cats.map(([c, v]) => CATS[c][0] + ' ' + Math.round(v / t * 100) + '%').join(', ') || 'No spending')}"><svg viewBox="0 0 190 190">${arcs || '<circle cx="95" cy="95" r="74" stroke="#33313b"/>'}</svg>${lead ? `<div>${Math.round(lead[1] / t * 100)}%<small>${CATS[lead[0]][0]}</small></div>` : ''}</div></div>
+    <div class="donut" role="img" aria-label="${esc(cats.map(([c, v]) => CATS[c][0] + ' ' + Math.round(v / t * 100) + '%').join(', ') || 'No spending')}"><svg viewBox="0 0 190 190">${arcs || '<circle cx="95" cy="95" r="74" stroke="#343434"/>'}</svg>${lead ? `<div>${Math.round(lead[1] / t * 100)}%<small>${CATS[lead[0]][0]}</small></div>` : ''}</div></div>
     <div class="stats"><div><small>Left to pay</small><b>${esc(fit(due(live(pick))))}</b></div><div><small>Every month</small><b>${esc(fit(rt))}</b></div><div><small>Usual month</small><b>${before.length ? esc(fit(Math.round(usual / 100) * 100)) : 'No history'}</b></div></div></section>
   ${cats.length ? `<ul class="cats">${cats.map(([c, v]) => `<li style="--tone:${CATS[c][1]}"><span class="badge s" aria-hidden="true">${C[CATS[c][2]]}</span><span><small>${CATS[c][0]}, ${Math.round(v / t * 100) || '<1'}%</small><b>${esc(money(v).length > 11 ? fit(v) : money(v))}</b></span><em aria-hidden="true"><i style="--w:${v / t * 100}%"></i></em></li>`).join('')}</ul>` : ''}
   <div class="pane" style="padding:20px 20px 32px"><h2>${esc(title)}</h2>${ms.length > 1 ? '<p class="say">Tap a month to compare it with the one before</p>' : ''}
@@ -432,7 +432,7 @@ function settingsView() {
   ${N ? '' : '<section><h2>About this preview</h2><p style="color:var(--soft)">The expenses shown are examples. Changes you make stay in this browser.</p><div class="go"><button class="btn alt" data-a="reset">Reset the examples</button></div></section>'}</div>`;
 }
 
-const bars = on => { if (N) N.bars(on ? '#1a191f' : '#16141d', '#1a191f'); };
+const bars = on => { if (N) N.bars(on ? '#1a1a1a' : '#151515', '#1a1a1a'); };
 /* once the card scrolls away the app bar shows what is left */
 function lift() { const b = $('.bar'), h = $('#due'), on = !!b && !!h && h.getBoundingClientRect().bottom < b.getBoundingClientRect().bottom;
   $('#addBtn').classList.toggle('min', $('#main').scrollTop > 24); if (b) b.classList.toggle('on', on); if (on !== lifted) bars(lifted = on); }
