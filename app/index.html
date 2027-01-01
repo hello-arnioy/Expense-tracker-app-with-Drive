@@ -156,6 +156,8 @@ dialog{border:0;padding:0;color:var(--ink)}dialog::backdrop{background:#000b}dia
 .sw i::before{content:"";display:block;width:24px;height:24px;border-radius:12px;background:var(--soft);transition:transform .2s}
 .sw input:checked+i{background:var(--neon)}.sw input:checked+i::before{transform:translateX(20px);background:var(--on)}
 .sw input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;padding:4px;border-radius:16px;background:var(--bg)}.seg2 button{min-height:44px;border-radius:12px;font-weight:600;font-size:14.5px;color:var(--soft)}.seg2 [aria-pressed=true]{background:var(--c3);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.two .tf{margin-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:24px}.acts .btn{flex:1 1 auto;min-height:56px}
 .alert{width:calc(100% - 40px);max-width:340px;margin:auto;padding:24px;border:1px solid var(--edge);border-radius:28px;background:var(--c1)}
 .alert h2{font-size:var(--t1)}.alert .acts{flex-direction:column}.alert .acts .btn{flex:none}
@@ -248,25 +250,35 @@ function repeatsFor(m) {
   return Object.entries(by).flatMap(([s, a]) => {
     if (a.some(i => i.month === m)) return [];
     const l = a.filter(i => i.month < m).sort((x, y) => x.month < y.month ? 1 : -1)[0];
-    return l && l.repeat && !(l.from > m) ? [{id: s + '@' + m, series: s, repeat: true, month: m, name: l.name, amount: l.amount, ...(l.cat ? {cat: l.cat} : {}), paid: false, paidAt: null, created: l.created, updated: 1, deleted: false}] : [];
+    return l && l.repeat && !(l.from > m) && !(l.until && m > l.until) ? [{id: s + '@' + m, series: s, repeat: true, ...(l.until ? {until: l.until} : {}), month: m, name: l.name, amount: l.amount, ...(l.cat ? {cat: l.cat} : {}), paid: false, paidAt: null, created: l.created, updated: 1, deleted: false}] : [];
   });
 }
 function fill() {
   /* a copy this phone made before hearing that the repeat was stopped elsewhere */
   for (const i of S.items) if (i.updated === 1 && !i.deleted && i.id.includes('@')) {
     const l = S.items.filter(x => x.series === i.series && x.month < i.month).sort((x, y) => x.month < y.month ? 1 : -1)[0];
-    if (l && !l.repeat) { i.deleted = true; i.repeat = false; i.updated = l.updated; mark(i.month); }
+    if (l && (!l.repeat || (l.until && i.month > l.until))) { i.deleted = true; if (l.repeat) i.cut = true; else i.repeat = false; i.updated = l.updated; mark(i.month); }
   }
   const first = S.items.filter(i => i.series).map(i => i.month).sort()[0];
   if (first) for (let m = shift(first, 1); m <= cur; m = shift(m, 1)) for (const i of repeatsFor(m)) { S.items.push(i); mark(m); }
   save();
 }
-function setRepeat(i, on) {
-  if (!!i.repeat === on) return;
+const gap = (a, b) => (b.slice(0, 4) - a.slice(0, 4)) * 12 + (b.slice(5) - a.slice(5));   // months from a to b
+function setRepeat(i, on, until) {
+  /* copies past the end are cut, and come back if the end moves later */
+  const was = !!i.repeat; until = on && until || null;
+  if (was === on && (i.until || null) === until) return;
   const later = i.series ? S.items.filter(x => x.series === i.series && x.month > i.month) : [];
-  touch(i, on ? {series: i.series || i.id, repeat: true, from: [cur, shift(i.month, 1)].sort()[1]} : {repeat: false});
-  later.forEach(x => touch(x, {repeat: on}));
+  touch(i, on ? {series: i.series || i.id, repeat: true, until, ...(was ? {} : {from: [cur, shift(i.month, 1)].sort()[1]})} : {repeat: false, until});
+  later.forEach(x => touch(x, {repeat: on, until, ...(until && x.month > until && !x.paid && !x.deleted ? {deleted: true, cut: true} : on && x.cut && !(until && x.month > until) ? {deleted: false, cut: false} : {})}));
 }
+/* "3 of 12": payments made so far in the series, counted up to this one, and how many there will be */
+function count(i) {
+  const a = live().filter(x => x.series === i.series && x.month < i.month).map(x => x.month).sort();
+  const k = a.length + 1 + (i.planned && a.length ? gap(a[a.length - 1], i.month) - 1 : 0);
+  return [k, k + gap(i.month, i.until)];
+}
+const plan = i => { if (!i.until || i.until < i.month) return 'Every month'; const [k, n] = count(i); return k === n ? n > 1 ? `Last payment, ${k} of ${n}` : 'Last payment' : `Every month, ${k} of ${n}`; };
 function newDay() { const n = ym(new Date()); if (n !== cur) { if (month === cur) month = n; if (pick === cur) pick = n; cur = n; } fill(); }
 
 /* what a month's list shows: its own expenses, repeats still to come, and for this month anything unpaid from before */
@@ -337,7 +349,7 @@ function driveLine() {
 }
 function row(i) {
   const late = month === cur && i.month < cur;
-  const note = late ? `<small class="${i.paid ? '' : 'late'}">From ${esc(long(i.month))}</small>` : i.repeat ? '<small>Every month</small>' : `<small>${key(CATS[catOf(i)][0]) === key(i.name) ? 'One time' : CATS[catOf(i)][0]}</small>`;
+  const note = late ? `<small class="${i.paid ? '' : 'late'}">From ${esc(long(i.month))}</small>` : i.repeat ? `<small>${plan(i)}</small>` : `<small>${key(CATS[catOf(i)][0]) === key(i.name) ? 'One time' : CATS[catOf(i)][0]}</small>`;
   return `<li class="row" data-id="${esc(i.id)}"><button class="item" aria-label="Edit ${esc(i.name)}, ${esc(money(i.amount))}">${badge(i)}<span>${esc(i.name)}${note}</span><b>${esc(money(i.amount))}</b></button><label class="tick"><input type="checkbox" id="c-${esc(i.id)}" aria-label="${esc(i.name)} paid"${i.paid ? ' checked' : ''}><span class="box">${I.k}</span></label></li>`;
 }
 let tab = 0;
@@ -390,7 +402,7 @@ function monthsView() {
   const rise = [...A].map(([k, e]) => { const h = before.map(m => byName(m).get(k)?.t).filter(Boolean); return {...e, n: h.length, u: h.reduce((x, y) => x + y, 0) / (h.length || 1)}; }).filter(x => x.n > 1 && x.t > x.u * 1.1).sort((x, y) => (y.t - y.u) - (x.t - x.u))[0];
   if (rise) tips.push([`${rise.name} is ${round(rise.t - rise.u)} above your usual`, `You normally spend about ${round(rise.u)}. Getting back to that saves ${round(rise.t - rise.u)} a month.`]);
   const rep = [...A.values()].filter(x => x.rep), rt = rep.reduce((x, r) => x + r.t, 0);
-  if (rt) tips.push([`Repeating expenses take ${Math.round(rt / t * 100)}% of ${long(pick)}`, `That is ${money(rt)} every month, or ${money(rt * 12)} a year. Check for any you no longer need.`]);
+  if (rt) tips.push([`Repeating expenses take ${Math.round(rt / t * 100)}% of ${long(pick)}`, `That is ${money(rt)} a month, and ${money(live(pick).filter(i => i.repeat).reduce((x, i) => x + i.amount * (i.until ? Math.max(0, Math.min(12, gap(pick, i.until))) : 12), 0))} over the next 12 months. Check for any you no longer need.`]);
   const one = before.length ? [...A].filter(([k, e]) => !e.rep && !before.some(m => byName(m).has(k))).map(([, e]) => e) : [];
   if (one.length) tips.push([`New spending added ${money(one.reduce((x, r) => x + r.t, 0))}`, `${one.slice(0, 3).map(x => x.name).join(', ')}${one.length > 3 ? ` and ${one.length - 3} more` : ''} did not appear in earlier months.`]);
 
@@ -479,9 +491,21 @@ function sheet(i) {
     <div class="tf" role="group" aria-label="Category"><span>Category, picked from the name</span><div class="pick">${Object.entries(CATS).map(([k, c]) => `<button type="button" class="cat" data-c="${k}" style="--tone:${c[1]}">${C[c[2]]}${c[0]}</button>`).join('')}</div></div>
     ${i && !i.series ? `<label class="tf"><span>Month</span><select id="eMon">${[...opts].sort().map(m => `<option value="${m}"${m === i.month ? ' selected' : ''}>${esc(mName(m))}</option>`).join('')}</select>${I.dd}</label>` : ''}
     <label class="sw"><span>Repeat every month<small>Added for you at the latest price</small></span><input type="checkbox" role="switch" id="eRep"${i && i.repeat ? ' checked' : ''}><i></i></label>
+    <div class="ends" id="eEnds"><div class="seg2" role="group" aria-label="When it ends"><button type="button" data-e="0">No end date</button><button type="button" data-e="1">Ends</button></div>
+      <div class="two" id="eTwo"><label class="tf"><span>${i && i.series ? 'Payments left, with this one' : 'Number of payments'}</span><input id="eCnt" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="tf"><span>Last month</span><select id="eUntil"></select>${I.dd}</label></div></div>
     <div class="acts">${i ? '<button class="btn">Save changes</button><button type="button" class="btn alt" id="eDel">Delete</button>' : `<button class="btn">Add to ${esc(long(month))}</button><button class="btn alt" value="more">Add another</button>`}</div></div></form>`, i ? '' : '#eAmt');
   const nm = $('#eName'), am = $('#eAmt');
   const paint = () => { if (!own) cat = guess(nm.value)[0]; dlg.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat)); am.style.width = Math.max(2, am.value.length) * .64 + .3 + 'em'; };
+  /* repeat end: the count and the last month describe the same thing, so each fills in the other */
+  const base = () => $('#eMon')?.value || (i ? i.month : month); let ends = !!(i && i.repeat && i.until && i.until >= i.month), cnt = ends ? gap(i.month, i.until) + 1 : 12;
+  const months = () => { const n = Math.max(120, cnt); $('#eUntil').innerHTML = Array.from({length: n}, (_, k) => shift(base(), k)).map(m => `<option value="${m}">${esc(mName(m, {month: 'short', year: 'numeric'}))}</option>`).join(''); if (cnt) $('#eUntil').value = shift(base(), cnt - 1); };
+  const endUI = () => { $('#eEnds').hidden = !$('#eRep').checked; $('#eTwo').hidden = !ends; dlg.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.e === ends)); };
+  months(); $('#eCnt').value = cnt; endUI();
+  dlg.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { ends = !!+b.dataset.e; endUI(); if (ends) $('#eTwo').scrollIntoView({block: 'nearest'}); });
+  $('#eRep').onchange = () => { endUI(); if ($('#eRep').checked) $('#eEnds').scrollIntoView({block: 'nearest'}); };
+  $('#eCnt').oninput = () => { const v = $('#eCnt').value.replace(/[০-৯]/g, d => d.charCodeAt(0) - 0x9e6).replace(/\D/g, ''); $('#eCnt').value = v; cnt = +v; $('#eCnt').classList.remove('bad'); months(); };
+  $('#eUntil').onchange = () => { cnt = gap(base(), $('#eUntil').value) + 1; $('#eCnt').value = cnt; $('#eCnt').classList.remove('bad'); };
+  if ($('#eMon')) $('#eMon').onchange = months;
   const bad = (n, a) => { nm.classList.toggle('bad', n); am.classList.toggle('bad', a); const t = $('#eMsg'); t.hidden = !n && !a; t.textContent = n && a ? 'Enter a price and a name' : n ? 'Enter a name' : 'Enter a price above 0'; };
   paint();
   dlg.querySelectorAll('.cat').forEach(b => b.onclick = () => { cat = b.dataset.c; own = true; paint(); });
@@ -491,10 +515,12 @@ function sheet(i) {
     e.preventDefault(); const name = nm.value.trim(), amount = parseAmt(am.value), rep = $('#eRep').checked;
     if (!i && amount && !name && document.activeElement === am) return nm.focus();
     if (!name || !amount) { bad(!name, !amount); return (amount ? nm : am).focus(); }
+    if (rep && ends && !cnt) { $('#eCnt').classList.add('bad'); return $('#eCnt').focus(); }
+    const until = rep && ends ? shift(base(), cnt - 1) : null;
     const x = i || {id: uid(), month, paid: false, created: Date.now()};
     if (!i) { S.items.push(x); tab = 0; }
-    touch(x, {name, amount, ...(own ? {cat} : {}), ...($('#eMon') ? {month: $('#eMon').value} : {})}); setRepeat(x, rep); fill();
-    draw(); toast(i ? 'Changes saved' : name + (rep ? ' added to every month' : ' added'));
+    touch(x, {name, amount, ...(own ? {cat} : {}), ...($('#eMon') ? {month: $('#eMon').value} : {})}); setRepeat(x, rep, until); fill();
+    draw(); toast(i ? 'Changes saved' : name + (until ? ` added until ${mName(until)}` : rep ? ' added to every month' : ' added'));
     if (!i && e.submitter?.value === 'more') return sheet();
     dlg.close(); document.querySelector(`[data-id="${CSS.escape(x.id)}"]`)?.scrollIntoView({block: 'center'});
   };
@@ -506,7 +532,7 @@ function askDelete(i) {
   $('#dOne').onclick = () => remove(i, false); $('#dAll').onclick = () => remove(i, true); $('#dNo').onclick = () => dlg.close();
 }
 function remove(i, stop) {
-  const set = [i, ...(stop ? S.items.filter(x => x.series === i.series && x.month > i.month) : [])], was = set.map(x => ({repeat: !!x.repeat, deleted: !!x.deleted}));
+  const set = [i, ...(stop ? S.items.filter(x => x.series === i.series && x.month > i.month) : [])], was = set.map(x => ({repeat: !!x.repeat, until: x.until || null, deleted: !!x.deleted}));
   set.forEach(x => touch(x, {...(x === i || !x.paid ? {deleted: true} : {}), ...(stop ? {repeat: false} : {})}));
   dlg.close(); draw(); toast(`${i.name} deleted`, () => { set.forEach((x, k) => touch(x, was[k])); fill(); });
 }
@@ -533,7 +559,7 @@ $('#main').addEventListener('change', e => {
   const r = e.target.closest('.row'); if (!r) return;
   const i = shown.find(x => x.id === r.dataset.id), paid = e.target.checked, was = {paid: !paid, paidAt: i.paidAt || null};
   touch(i, {paid, paidAt: paid ? Date.now() : null});
-  setTimeout(() => { draw(); const left = due(shown); toast(paid ? (left ? `${i.name} paid. ${money(left)} left` : 'Everything is paid') : `${i.name} is unpaid again`, () => touch(i, was)); }, 180);
+  setTimeout(() => { draw(); const left = due(shown); toast(paid && i.repeat && i.until === i.month ? `${i.name} paid. That was the last payment` : paid ? (left ? `${i.name} paid. ${money(left)} left` : 'Everything is paid') : `${i.name} is unpaid again`, () => touch(i, was)); }, 180);
 });
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 $('#addBtn').onclick = () => sheet();
@@ -554,14 +580,14 @@ function req(method, url, ctype = '', body = '') {
 const J = 'application/json; charset=UTF-8';
 const fileText = m => JSON.stringify({app: 'Expense List', month: m, currency: S.currency,
   total: sum(live(m)) / 100, leftToPay: due(live(m)) / 100,
-  expenses: S.items.filter(i => i.month === m).sort((a, b) => a.created - b.created || (a.id < b.id ? -1 : 1)).map(i => ({name: i.name, price: i.amount / 100, category: catOf(i), paid: !!i.paid, paidAt: i.paidAt || null, created: i.created, updated: i.updated, deleted: !!i.deleted, id: i.id, ...(i.series ? {series: i.series, repeat: !!i.repeat, from: i.from || null} : {})}))}, null, 2);
+  expenses: S.items.filter(i => i.month === m).sort((a, b) => a.created - b.created || (a.id < b.id ? -1 : 1)).map(i => ({name: i.name, price: i.amount / 100, category: catOf(i), paid: !!i.paid, paidAt: i.paidAt || null, created: i.created, updated: i.updated, deleted: !!i.deleted, id: i.id, ...(i.series ? {series: i.series, repeat: !!i.repeat, from: i.from || null, until: i.until || null, cut: !!i.cut} : {})}))}, null, 2);
 function merge(t) {
   const f = JSON.parse(t); if (!Array.isArray(f.expenses) || !/^\d{4}-\d\d$/.test(f.month)) return;
   if (!S.currencySet && CUR.includes(f.currency)) { S.currency = f.currency; S.currencySet = true; }
   for (const r of f.expenses) {
     const n = {id: String(r.id), month: f.month, name: String(r.name), amount: Math.round(r.price * 100) || 0, paid: !!r.paid, paidAt: r.paidAt || null, created: +r.created || 0, updated: +r.updated || 0, deleted: !!r.deleted};
     if (CATS[r.category] && r.category !== guess(n.name)[0]) n.cat = r.category;
-    if (r.series) Object.assign(n, {series: String(r.series), repeat: !!r.repeat, from: r.from || null});
+    if (r.series) Object.assign(n, {series: String(r.series), repeat: !!r.repeat, from: r.from || null, until: /^\d{4}-\d\d$/.test(r.until) ? r.until : null, cut: !!r.cut});
     const k = S.items.findIndex(i => i.id === n.id);
     if (k < 0) S.items.push(n); else if (n.updated > S.items[k].updated || (n.updated === S.items[k].updated && n.name + n.amount > S.items[k].name + S.items[k].amount)) { if (S.items[k].month !== n.month) mark(S.items[k].month); Object.assign(S.items[k], n); }
   }

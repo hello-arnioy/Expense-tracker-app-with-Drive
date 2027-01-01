@@ -7,7 +7,7 @@ An Android expense checklist that saves to the user's own Google Drive.
 ## Features
 
 - Add expenses with a price, tick them when paid, and see what is left to pay
-- Expenses that repeat every month
+- Expenses that repeat every month, with an optional last month or number of payments
 - Unpaid expenses carry over to the current month
 - Spending by category, month by month comparison and savings ideas
 - Saves to an `Expense List` folder in the user's Google Drive, one file per month
@@ -42,7 +42,7 @@ If two phones change the same expense, the newest change is kept.
 
 ## Building
 
-On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=12 ./build.sh`, raising the number for each update.
+On Ubuntu, install `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` and a JDK, then run `VERSION=13 ./build.sh`, raising the number for each update.
 
 The signing key is private and is not in this repository. To build updates that install over the released APK, put your own
 `signing.keystore` and `signing.password` in `android/`. Without them the script makes a new key with a different SHA-1,
